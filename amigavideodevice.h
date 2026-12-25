@@ -14,7 +14,7 @@
 #endif
 
 #include "i2cdevice.h"
-#include "avddeviceinfo.h"
+#include "avdinfo.h"
 
 union Saa9051Status
 {
@@ -161,10 +161,10 @@ class AmigaVideoDevice : protected I2CDevice
 	const    bool                 has_yc            = false;
 	const    unsigned             max_input;
 
-	const  AvdDeviceInfo::UvLUT & uv_lut;
+	const  AvdInfo::UvLUT &       uv_lut;
 
 	std::uint8_t                  state             =   0;
-	AvdDeviceInfo::Input          input             =   AvdDeviceInfo::Input::INPUT_BOTTOM;
+	AvdInfo::Input                input             =   AvdInfo::Input::INPUT_BOTTOM;
 
 public:
 	static constexpr unsigned     xSize             = 720;
@@ -177,13 +177,13 @@ public:
 	static constexpr unsigned     VSYNC_TIMEOUT     = HLINE_TIMEOUT * 625 / 2;
 
 	std::vector<std::uint8_t>     sync_data;
-	Saa9051Param                  params[size_t(AvdDeviceInfo::Input::MAX_INPUTS)];
+	Saa9051Param                  params[size_t(AvdInfo::Input::MAX_INPUTS)];
 
 
 	AmigaVideoDevice() = delete;
 	AmigaVideoDevice(
 		volatile std::uint8_t * io_address_param,
-		const AvdDeviceInfo  *  info);
+		const AvdInfo  *        info);
 
 	~AmigaVideoDevice();
 
@@ -214,14 +214,14 @@ protected:
 private:
 
 	template<typename T>
-	inline constexpr volatile T * address(const AvdDeviceInfo::IoIndex index) const
+	inline constexpr volatile T * address(const AvdInfo::IoIndex index) const
 	{
 		return reinterpret_cast<volatile T *>(
-				io_address + io_offsets[(AvdDeviceInfo::IoIndexType)index]);
+				io_address + io_offsets[(AvdInfo::IoIndexType)index]);
 	}
 
 	template<typename T>
-	inline constexpr T read(const AvdDeviceInfo::IoIndex index) const
+	inline constexpr T read(const AvdInfo::IoIndex index) const
 	{
 		volatile const T * ptr = address<T>(index);
 
@@ -229,7 +229,7 @@ private:
 	}
 
 	template<typename T>
-	inline constexpr void write(const AvdDeviceInfo::IoIndex index, const T value)
+	inline constexpr void write(const AvdInfo::IoIndex index, const T value)
 	{
 		volatile T * ptr = address<T>(index);
 

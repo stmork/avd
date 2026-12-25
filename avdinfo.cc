@@ -3,22 +3,22 @@
 //	SPDX-FileCopyrightText: Copyright (C) 2026 Steffen A. Mork
 //
 
-#include "avddeviceinfo.h"
+#include "avdinfo.h"
 
 namespace
 {
-	static constexpr AvdDeviceInfo::UvLUT MVD819_UV_LUT = []() constexpr
+	static constexpr AvdInfo::UvLUT MVD819_UV_LUT = []() constexpr
 	{
-		AvdDeviceInfo::UvLUT lut;
+		AvdInfo::UvLUT lut;
 
-		for (AvdDeviceInfo::UvLUT::value_type uv = 0; uv < lut.size(); uv++)
+		for (AvdInfo::UvLUT::value_type uv = 0; uv < lut.size(); uv++)
 		{
 			lut[uv] = ((uv & 0xf0) << 4) | (uv & 0xf); // Split UV into low nibbles
 		}
 		return lut;
 	}();
 
-	static constexpr AvdDeviceInfo AVD_MVD819_INFO
+	static constexpr AvdInfo AVD_MVD819_INFO
 	{
 		"MVD 819",
 		{
@@ -41,11 +41,11 @@ namespace
 		false
 	};
 
-	static constexpr AvdDeviceInfo::UvLUT VLab_UV_LUT = []()constexpr
+	static constexpr AvdInfo::UvLUT VLab_UV_LUT = []()constexpr
 	{
-		AvdDeviceInfo::UvLUT lut;
+		AvdInfo::UvLUT lut;
 
-		for (AvdDeviceInfo::UvLUT::value_type uv = 0; uv < lut.size(); uv++)
+		for (AvdInfo::UvLUT::value_type uv = 0; uv < lut.size(); uv++)
 		{
 			lut[uv] =
 			((uv & 0xc0) << 4) | ((uv & 0x0c) << 6) | // U
@@ -54,7 +54,7 @@ namespace
 		return lut;
 	} ();
 
-	static constexpr AvdDeviceInfo AVD_VLAB_INFO
+	static constexpr AvdInfo AVD_VLAB_INFO
 	{
 		"VLab 1.0",
 		{
@@ -78,7 +78,7 @@ namespace
 	};
 }
 
-const std::unordered_map<AutoConfigKey, const AvdDeviceInfo *, AutoConfigKey> avd_map
+const std::unordered_map<AutoConfigKey, const AvdInfo *, AutoConfigKey> avd_map
 {
 	{
 		AutoConfigKey(AVD_MVD819_INFO), &AVD_MVD819_INFO

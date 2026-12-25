@@ -36,12 +36,12 @@ const std::vector<std::uint8_t> AmigaVideoDevice::SAA_long_delay
 
 AmigaVideoDevice::AmigaVideoDevice(
 	volatile std::uint8_t * io_address_param,
-	const AvdDeviceInfo  *  info) :
+	const AvdInfo  *        info) :
 	io_address(io_address_param),
 	io_offsets(info->io_offsets),
 	y_shift(info->y_shift),
 	has_yc(info->has_yc),
-	max_input(AvdDeviceInfo::MAX_INPUTS - (has_yc ? 0 : 1)),
+	max_input(AvdInfo::MAX_INPUTS - (has_yc ? 0 : 1)),
 	uv_lut(info->uv_lut)
 {
 	set_write_yuv();
@@ -122,7 +122,7 @@ void AmigaVideoDevice::init_norm(
 	ySize = ntsc ? LINES_NTSC : LINES_PAL;
 
 	config.horizontal_peaking.PF  = params[input].prefilter;
-	config.horizontal_peaking.BY  = !color || (input == AvdDeviceInfo::Input::INPUT_YC);
+	config.horizontal_peaking.BY  = !color || (input == AvdInfo::Input::INPUT_YC);
 	config.horizontal_peaking.BP  = params[input].bandpass;
 	config.horizontal_peaking.COR = params[input].coring;
 	config.horizontal_peaking.AP  = params[input].weighting;
@@ -144,7 +144,7 @@ void AmigaVideoDevice::init_norm(
 
 	config.control3.SYC = 0;
 	config.control3.CT  = 0;
-	config.control3.YC  = input == AvdDeviceInfo::Input::INPUT_YC;
+	config.control3.YC  = input == AvdInfo::Input::INPUT_YC;
 	config.control3.YDL = 0;
 	config.secam_delay_compensation = 0;
 
@@ -169,7 +169,7 @@ bool AmigaVideoDevice::select_input(const unsigned new_input)
 	config.control2.OEC = 1;
 	config.control2.CI  = 0;
 	config.control2.SS  = input;
-	config.control3.YC  = input == AvdDeviceInfo::Input::INPUT_YC;
+	config.control3.YC  = input == AvdInfo::Input::INPUT_YC;
 
 	const std::vector<std::uint8_t> saa_slave_receiver
 	{
@@ -217,7 +217,7 @@ unsigned AmigaVideoDevice::wait(
 	const bool          set,
 	const unsigned      timeout)
 {
-	volatile const std::uint8_t * ptr = address<std::uint8_t>(AvdDeviceInfo::IoIndex::VIDEO_SYNC);
+	volatile const std::uint8_t * ptr = address<std::uint8_t>(AvdInfo::IoIndex::VIDEO_SYNC);
 	const std::uint8_t            cmp = set ? mask : 0;
 
 	for (unsigned i = 0; i < timeout; i++)
@@ -285,7 +285,7 @@ void AmigaVideoDevice::read_y(std::vector<std::uint8_t> & yData)
 {
 	reset_read_yuv();
 
-	volatile const std::uint32_t * yPtr = address<std::uint32_t>(AvdDeviceInfo::IoIndex::VRAM_READINCY);
+	volatile const std::uint32_t * yPtr = address<std::uint32_t>(AvdInfo::IoIndex::VRAM_READINCY);
 	std::uint32_t         *        lPtr = reinterpret_cast<std::uint32_t *>(yData.data());
 
 	for (unsigned y = 0; y < ySize; y++)
@@ -304,8 +304,8 @@ void AmigaVideoDevice::read_yuv(
 {
 	reset_read_yuv();
 
-	volatile const std::uint32_t * yPtr  = address<std::uint32_t>(AvdDeviceInfo::IoIndex::VRAM_READINCY);
-	volatile const std::uint8_t  * uvPtr = address<std::uint8_t>( AvdDeviceInfo::IoIndex::VRAM_READINCUV);
+	volatile const std::uint32_t * yPtr  = address<std::uint32_t>(AvdInfo::IoIndex::VRAM_READINCY);
+	volatile const std::uint8_t  * uvPtr = address<std::uint8_t>( AvdInfo::IoIndex::VRAM_READINCUV);
 	std::uint32_t         *        lPtr  = reinterpret_cast<std::uint32_t *>(yData.data());
 	std::uint16_t         *        wPtr  = reinterpret_cast<std::uint16_t *>(uvData.data());
 
@@ -337,14 +337,14 @@ void AmigaVideoDevice::set_clock(const std::uint8_t scl)
 {
 	state = (state & SDA) | (scl ? SCL : 0);
 
-	write<std::uint8_t>(AvdDeviceInfo::IoIndex::I2C_BUSSEND, state);
+	write<std::uint8_t>(AvdInfo::IoIndex::I2C_BUSSEND, state);
 }
 
 void AmigaVideoDevice::set_data(const std::uint8_t sda)
 {
 	state = (state & SCL) | (sda ? SDA : 0);
 
-	write<std::uint8_t>(AvdDeviceInfo::IoIndex::I2C_BUSSEND, state);
+	write<std::uint8_t>(AvdInfo::IoIndex::I2C_BUSSEND, state);
 }
 
 std::uint8_t AmigaVideoDevice::get_ack() const
@@ -354,7 +354,7 @@ std::uint8_t AmigaVideoDevice::get_ack() const
 
 std::uint8_t AmigaVideoDevice::get_data() const
 {
-	return read<std::uint8_t>(AvdDeviceInfo::IoIndex::I2C_BUSRECEIVE) & SDA;
+	return read<std::uint8_t>(AvdInfo::IoIndex::I2C_BUSRECEIVE) & SDA;
 }
 
 /*************************************************************************
@@ -365,25 +365,25 @@ std::uint8_t AmigaVideoDevice::get_data() const
 
 void AmigaVideoDevice::set_write_yuv()
 {
-	read<std::uint16_t>(AvdDeviceInfo::IoIndex::VRAM_SET_RSTW);
+	read<std::uint16_t>(AvdInfo::IoIndex::VRAM_SET_RSTW);
 }
 
 void AmigaVideoDevice::clr_write_yuv()
 {
-	read<std::uint16_t>(AvdDeviceInfo::IoIndex::VRAM_CLR_RSTW);
+	read<std::uint16_t>(AvdInfo::IoIndex::VRAM_CLR_RSTW);
 }
 
 void AmigaVideoDevice::reset_read_yuv()
 {
-	read<std::uint16_t>(AvdDeviceInfo::IoIndex::VRAM_RESET_READYUV);
+	read<std::uint16_t>(AvdInfo::IoIndex::VRAM_RESET_READYUV);
 }
 
 void AmigaVideoDevice::enable_write(const bool enable)
 {
-	write<std::uint8_t>(AvdDeviceInfo::IoIndex::VRAM_WRITE_ENABLE, enable);
+	write<std::uint8_t>(AvdInfo::IoIndex::VRAM_WRITE_ENABLE, enable);
 }
 
 std::uint8_t AmigaVideoDevice::get_sync() const
 {
-	return read<std::uint8_t>(AvdDeviceInfo::IoIndex::VIDEO_SYNC);
+	return read<std::uint8_t>(AvdInfo::IoIndex::VIDEO_SYNC);
 }

@@ -5,15 +5,15 @@
 
 #pragma once
 
-#ifndef AVD_AVDDEVICEINFO_H
-#define AVD_AVDDEVICEINFO_H
+#ifndef AVD_AVDINFO_H
+#define AVD_AVDINFO_H
 
 #include <cstdint>
 #include <type_traits>
 #include <unordered_map>
 #include <array>
 
-struct AvdDeviceInfo
+struct AvdInfo
 {
 	typedef std::array<std::uint16_t, 256> UvLUT;
 
@@ -56,7 +56,7 @@ struct AvdDeviceInfo
 };
 
 // This is a shortcut to of the key map.
-typedef std::pair<decltype(AvdDeviceInfo::vendor_id), decltype(AvdDeviceInfo::product_id)> AutoConfigId;
+typedef std::pair<decltype(AvdInfo::vendor_id), decltype(AvdInfo::product_id)> AutoConfigId;
 
 // This is a container to handle the hash value
 class AutoConfigKey : public AutoConfigId
@@ -67,13 +67,13 @@ public:
 	}
 
 	explicit constexpr AutoConfigKey(
-		decltype(AvdDeviceInfo::vendor_id)  vendor_id,
-		decltype(AvdDeviceInfo::product_id) product_id) :
+		decltype(AvdInfo::vendor_id)  vendor_id,
+		decltype(AvdInfo::product_id) product_id) :
 		AutoConfigId(vendor_id, product_id)
 	{
 	}
 
-	explicit constexpr AutoConfigKey(const AvdDeviceInfo & info) :
+	explicit constexpr AutoConfigKey(const AvdInfo & info) :
 		AutoConfigId(info.vendor_id, info.product_id)
 	{
 	}
@@ -85,6 +85,6 @@ public:
 };
 
 // Maps from AutoConfigId to AvdDeviceInfo using the AutoConfigKey hasher.
-extern const std::unordered_map<AutoConfigKey, const AvdDeviceInfo *, AutoConfigKey> avd_map;
+extern const std::unordered_map<AutoConfigKey, const AvdInfo *, AutoConfigKey> avd_map;
 
 #endif // AVD_AVDDEVICEINFO_H

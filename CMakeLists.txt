@@ -23,8 +23,8 @@ include_directories(${GLOBAL_INCLUDE})
 
 add_executable(${PROJECT_NAME}
 	avd.cc
-	avddeviceinfo.cc      avddeviceinfo.h
-	avdtimer.cpp          avdtimer.h
+	avdinfo.cc            avdinfo.h
+	avdtimer.cc           avdtimer.h
 	i2cdevice.cc          i2cdevice.h
 	dummyi2cdevice.cc     dummyi2cdevice.h
 	amigavideodevice.cc   amigavideodevice.h

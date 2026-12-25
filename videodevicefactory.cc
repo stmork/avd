@@ -14,7 +14,7 @@
 #endif
 
 #include "videodevicefactory.h"
-#include "avddeviceinfo.h"
+#include "avdinfo.h"
 
 #ifdef _DEBUG
 namespace
@@ -77,7 +77,7 @@ void VideoDeviceFactory::find_device(
 
 	if (it != avd_map.end())
 	{
-		const AvdDeviceInfo * info = it->second;
+		const AvdInfo * info = it->second;
 
 		printf("Found: %s at %8p\n", info->name, io);
 		AmigaVideoDevice * device = new AmigaVideoDevice(io, info);
