@@ -284,8 +284,6 @@ bool AmigaVideoDevice::sync()
 void AmigaVideoDevice::read_y(std::vector<std::uint8_t> & yData)
 {
 	reset_read_yuv();
-	yData.clear();
-	yData.resize(xSize * ySize);
 
 	volatile const std::uint32_t * yPtr = address<std::uint32_t>(AvdDeviceInfo::IoIndex::VRAM_READINCY);
 	std::uint32_t         *        lPtr = reinterpret_cast<std::uint32_t *>(yData.data());

@@ -21,6 +21,7 @@ public:
 	~VideoDeviceFactory();
 
 	std::vector<AmigaVideoDevice *> & get() const;
+
 private:
 	void find_device(
 		const AutoConfigKey  &  key,
