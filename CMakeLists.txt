@@ -15,6 +15,10 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++20 -Wall -Wextra -Wshadow -Wsugg
 
 add_compile_definitions(no_DEBUG)
 
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "m68k")
+	add_compile_options(-m68020-60 -m68881)
+endif()
+
 include_directories(${GLOBAL_INCLUDE})
 
 add_executable(${PROJECT_NAME}

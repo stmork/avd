@@ -39,9 +39,7 @@ double AvdTimer::diff() const
 
 double AvdTimer::getDouble(const timespec & tv)
 {
-	const double seconds      = tv.tv_sec;
-	const double microseconds = tv.tv_nsec / 1000;
-	const double result       = seconds + microseconds / 1000000.0;
+	const double result = double(tv.tv_sec) + double(tv.tv_nsec) / 1000000000.0;
 
 #if 0
 	printf("%lu.%lu - %0.06lfs\n", tv.tv_sec, tv.tv_nsec / 1000, result);
