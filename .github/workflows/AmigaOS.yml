@@ -12,12 +12,7 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
-      - name: Checkout CMake Toolchain-Files
-        uses: actions/checkout@v6
-        with:
-          repository: AmigaPorts/AmigaCMakeCrossToolchains
-          path: amiga-cmake
       - name: CMake
-        run: cmake -B build -DCMAKE_TOOLCHAIN_FILE=amiga-cmake/m68k-amigaos.cmake
+        run: cmake -B build -DM68K_CRT=newlib -DCMAKE_TOOLCHAIN_FILE=/opt/m68k-amigaos/lib/m68k-amigaos.cmake
       - name: Build
         run: make -C build
